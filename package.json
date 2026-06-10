@@ -1,0 +1,79 @@
+{
+  "name": "ycode",
+  "displayName": "ycode",
+  "description": "Local-first AI coding agent for VS Code. Thin client of `ycode serve`.",
+  "version": "0.1.0",
+  "publisher": "ycode",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qiangli/ycode-vscode"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["AI", "Programming Languages", "Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ycode",
+          "title": "ycode",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "ycode": [
+        {
+          "type": "webview",
+          "id": "ycode.chat",
+          "name": "Chat",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "ycode.cancelTurn",
+        "title": "ycode: Cancel current turn"
+      },
+      {
+        "command": "ycode.restartServer",
+        "title": "ycode: Restart server"
+      },
+      {
+        "command": "ycode.showOutput",
+        "title": "ycode: Show output channel"
+      }
+    ],
+    "configuration": {
+      "title": "ycode",
+      "properties": {
+        "ycode.serverUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:58080",
+          "description": "Base URL of an already-running `ycode serve`. The extension does not start the server itself; run `ycode serve` separately (or install it as a system service)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package",
+    "vscode:prepublish": "node esbuild.js --production"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.10",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
+}
