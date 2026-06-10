@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { EventStream, RestClient } from './api';
 import { ChatViewProvider } from './chat';
 import { registerEditHandler } from './edit';
+import { startMemWatch } from './memwatch';
 import { getOutput, logError, logInfo } from './output';
 import { registerPermissionPrompt } from './permission';
 import { ensureServer } from './server';
@@ -82,6 +83,7 @@ async function connect(
 
   const { stream, ws } = EventStream.wire(handle.baseUrl, sessionId, handle.token);
   ctx.subscriptions.push({ dispose: () => ws.dispose() });
+  ctx.subscriptions.push(startMemWatch(ws));
 
   registerEditHandler(stream, ctx);
   registerPermissionPrompt(stream, ctx);

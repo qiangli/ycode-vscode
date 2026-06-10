@@ -56,6 +56,29 @@ export class WSClient {
   private readonly maxDelayMs = 15_000;
   private reconnectTimer?: NodeJS.Timeout;
 
+  // Traffic accounting since the last drainStats() call. The memwatch
+  // logger reads these every minute so a runaway event source (the bus
+  // firehose suspected in the 2026-06 OOMs) is named in the ycode
+  // output channel instead of silently inflating the extension host.
+  private statMsgs = 0;
+  private statBytes = 0;
+  private statReconnects = 0;
+  private statCounts = new Map<string, number>();
+
+  drainStats(): { msgs: number; bytes: number; reconnects: number; counts: Map<string, number> } {
+    const out = {
+      msgs: this.statMsgs,
+      bytes: this.statBytes,
+      reconnects: this.statReconnects,
+      counts: this.statCounts,
+    };
+    this.statMsgs = 0;
+    this.statBytes = 0;
+    this.statReconnects = 0;
+    this.statCounts = new Map();
+    return out;
+  }
+
   constructor(
     private readonly baseUrl: string,
     private readonly sessionId: string,
@@ -100,7 +123,11 @@ export class WSClient {
 
     this.ws.on('message', (raw) => {
       try {
-        const ev = JSON.parse(raw.toString()) as BusEvent;
+        const s = raw.toString();
+        this.statMsgs++;
+        this.statBytes += s.length;
+        const ev = JSON.parse(s) as BusEvent;
+        if (ev.type) this.statCounts.set(ev.type, (this.statCounts.get(ev.type) ?? 0) + 1);
         if (typeof ev.id === 'number' && ev.id > this.lastEventId) {
           this.lastEventId = ev.id;
         }
@@ -125,6 +152,7 @@ export class WSClient {
   private scheduleReconnect(): void {
     const delay = this.retryDelayMs;
     this.retryDelayMs = Math.min(this.maxDelayMs, this.retryDelayMs * 2);
+    this.statReconnects++;
     logInfo(`ws reconnect in ${delay}ms (last_event_id=${this.lastEventId})`);
     this.reconnectTimer = setTimeout(() => this.connect(), delay);
   }

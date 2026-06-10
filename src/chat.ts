@@ -80,7 +80,13 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     });
     stream.on('tool_use.start', (ev: BusEvent) => {
       const d = ev.data as { id?: string; tool?: string };
-      if (d.id && d.tool) this.toolNames.set(d.id, d.tool);
+      if (d.id && d.tool) {
+        // Bound the id→name map: entries normally clear on tool.result,
+        // but a stream that never delivers results must not grow it
+        // forever.
+        if (this.toolNames.size > 1000) this.toolNames.clear();
+        this.toolNames.set(d.id, d.tool);
+      }
       this.post({ type: 'tool', text: `▸ ${d.tool ?? 'tool'}` });
     });
     stream.on('tool.result', (ev: BusEvent) => {
@@ -141,11 +147,27 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   let assistantBuf = '';
   let assistantSpan = null;
 
+  // Hard caps. The webview lives inside the window renderer process and
+  // retainContextWhenHidden keeps it alive for the whole window lifetime —
+  // an uncapped log here grows renderer heap forever (the 2026-06 OOM
+  // family: hundreds of GB attributed to "VSCode" in Activity Monitor).
+  const MAX_LOG_NODES = 500;
+  const MAX_TURN_CHARS = 512 * 1024;
+
+  function trimLog() {
+    while (log.childElementCount > MAX_LOG_NODES) {
+      const first = log.firstChild;
+      if (first === assistantSpan) { assistantSpan = null; assistantBuf = ''; }
+      log.removeChild(first);
+    }
+  }
+
   function append(cls, text) {
     const div = document.createElement('div');
     div.className = cls;
     div.textContent = text;
     log.appendChild(div);
+    trimLog();
     log.scrollTop = log.scrollHeight;
   }
 
@@ -154,8 +176,12 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       assistantSpan = document.createElement('div');
       assistantSpan.className = 'turn';
       log.appendChild(assistantSpan);
+      trimLog();
     }
     assistantBuf += text;
+    if (assistantBuf.length > MAX_TURN_CHARS) {
+      assistantBuf = '…' + assistantBuf.slice(-(MAX_TURN_CHARS / 2));
+    }
     assistantSpan.textContent = assistantBuf;
     log.scrollTop = log.scrollHeight;
   }

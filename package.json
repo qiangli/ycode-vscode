@@ -2,7 +2,7 @@
   "name": "ycode",
   "displayName": "ycode",
   "description": "Local-first AI coding agent for VS Code. Thin client of `ycode serve`.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "ycode",
   "repository": {
     "type": "git",
@@ -12,8 +12,14 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["AI", "Programming Languages", "Other"],
-  "activationEvents": ["onStartupFinished"],
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "viewsContainers": {
