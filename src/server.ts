@@ -52,7 +52,7 @@ async function probeHealth(baseUrl: string, timeoutMs = 1500): Promise<boolean> 
 // no detach helper, no log-tail reader, no `autoSpawn` setting.
 export async function ensureServer(): Promise<ServerHandle | undefined> {
   const cfg = vscode.workspace.getConfiguration('ycode');
-  const baseUrl = cfg.get<string>('serverUrl', 'http://127.0.0.1:58080').replace(/\/+$/, '');
+  const baseUrl = cfg.get<string>('serverUrl', 'http://127.0.0.1:31415').replace(/\/+$/, '');
 
   if (await probeHealth(baseUrl)) {
     logInfo(`server reachable at ${baseUrl}`);

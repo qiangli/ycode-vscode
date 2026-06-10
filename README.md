@@ -4,25 +4,26 @@ VS Code client for [ycode](https://github.com/qiangli/ycode), a local-first AI c
 
 ## Status
 
-v0.1 — early. Edit-proposal UX (Cline-style: side-by-side diff, save = accept, close = reject), basic chat sidebar, status bar, modal prompts for non-edit tool permissions.
+v0.1.1 — early. Edit-proposal UX (Cline-style: side-by-side diff, save = accept, close = reject), basic chat sidebar, status bar, modal prompts for non-edit tool permissions.
 
 ## Install (developer)
 
-Requires `ycode` on PATH (or set `ycode.binaryPath` in settings).
+Run `ycode serve` separately (in another terminal, or as a system service); the extension is a thin client and does not start the server itself.
 
 ```bash
 git clone https://github.com/qiangli/ycode-vscode
 cd ycode-vscode
 npm install
-npx @vscode/vsce package --skip-license --no-dependencies
-code --install-extension ycode-0.1.0.vsix
+node esbuild.js --production
+npx @vscode/vsce package --no-dependencies
+code --install-extension ycode-0.1.1.vsix
 ```
 
 Reload VS Code, open a workspace, click the ycode icon in the activity bar.
 
 ## How it works
 
-On activation the extension probes `http://127.0.0.1:58080/api/health`. If no server is reachable and `ycode.autoSpawn` is on (default), it runs `ycode serve --auto --port <port>` detached. The `--auto` flag makes the server shut down after an idle timeout, so multiple VS Code windows can share one.
+On activation the extension probes `http://127.0.0.1:31415/ycode/api/health` (override via `ycode.serverUrl`). If no `ycode serve` is reachable, it shows an error message asking you to start one — it does not spawn anything on its own. Start `ycode serve` in a terminal (or install it as a launchd / systemd service) before activating the extension.
 
 Permission requests for write/edit tools arrive over WebSocket with a `before_text`/`after_text` payload. The extension stages the proposed content on disk, opens VS Code's diff editor, and converts the user's gesture to `permission.response`:
 
@@ -35,9 +36,7 @@ For non-edit tools (bash, browser, …) the extension shows a modal Allow/Deny d
 
 | Key | Default | Purpose |
 |---|---|---|
-| `ycode.binaryPath` | `""` (PATH lookup) | Override binary location |
-| `ycode.serverUrl` | `http://127.0.0.1:58080` | Base URL of `ycode serve` |
-| `ycode.autoSpawn` | `true` | Auto-spawn `ycode serve --auto` if unreachable |
+| `ycode.serverUrl` | `http://127.0.0.1:31415` | Base URL of an already-running `ycode serve` |
 
 ## Commands
 

@@ -2,7 +2,7 @@
   "name": "ycode",
   "displayName": "ycode",
   "description": "Local-first AI coding agent for VS Code. Thin client of `ycode serve`.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "ycode",
   "repository": {
     "type": "git",
@@ -54,8 +54,8 @@
       "properties": {
         "ycode.serverUrl": {
           "type": "string",
-          "default": "http://127.0.0.1:58080",
-          "description": "Base URL of an already-running `ycode serve`. The extension does not start the server itself; run `ycode serve` separately (or install it as a system service)."
+          "default": "http://127.0.0.1:31415",
+          "description": "Base URL of an already-running `ycode serve` (default port 31415). The extension does not start the server itself; run `ycode serve` separately (or install it as a system service)."
         }
       }
     }
